@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nạp Kim Cương - shop juki</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+        linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.75)),
+        radial-gradient(circle at top,#ff7b00,#181818 55%,#050505);
+    color:white;
+}
+
+.header{
+    height:70px;
+    background:#111;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 7%;
+    border-bottom:2px solid #ff8a00;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:900;
+    color:#ff9d00;
+}
+
+.logo span{
+    color:white;
+}
+
+.account{
+    background:#222;
+    padding:10px 18px;
+    border-radius:25px;
+    font-size:14px;
+}
+
+.container{
+    width:min(1050px,92%);
+    margin:35px auto;
+}
+
+.notice{
+    background:rgba(255,150,0,.12);
+    border:1px solid rgba(255,150,0,.4);
+    padding:13px 18px;
+    border-radius:10px;
+    margin-bottom:22px;
+    font-size:13px;
+    color:#ffd99a;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:30px;
+}
+
+.layout{
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:22px;
+}
+
+.card{
+    background:rgba(18,18,18,.94);
+    border:1px solid #333;
+    border-radius:14px;
+    padding:24px;
+    box-shadow:0 15px 50px rgba(0,0,0,.45);
+}
+
+.card h2{
+    margin-bottom:20px;
+    font-size:20px;
+}
+
+.packages{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.package{
+    background:#202020;
+    border:2px solid #333;
+    border-radius:10px;
+    padding:16px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.package:hover{
+    transform:translateY(-2px);
+    border-color:#ff9800;
+}
+
+.package.active{
+    border-color:#ff9800;
+    background:linear-gradient(135deg,#352000,#21170a);
+}
+
+.money{
+    font-size:21px;
+    font-weight:bold;
+    color:#ffae00;
+}
+
+.diamond{
+    margin-top:7px;
+    color:#ddd;
+}
+
+label{
+    display:block;
+    margin:17px 0 7px;
+    color:#bbb;
+    font-size:14px;
+}
+
+input,select{
+    width:100%;
+    padding:13px;
+    border-radius:8px;
+    border:1px solid #444;
+    outline:none;
+    background:#111;
+    color:white;
+    font-size:15px;
+}
+
+input:focus,select:focus{
+    border-color:#ff9800;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    background:linear-gradient(90deg,#ff7100,#ffad00);
+    color:#111;
+    font-weight:900;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    filter:brightness(1.1);
+}
+
+.result{
+    display:none;
+    margin-top:20px;
+    background:#101b12;
+    border:1px solid #36c85b;
+    border-radius:10px;
+    padding:18px;
+}
+
+.success{
+    color:#51e875;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.bigdiamond{
+    margin-top:12px;
+    font-size:34px;
+    color:#48cfff;
+    font-weight:900;
+}
+
+.history{
+    margin-top:15px;
+    max-height:260px;
+    overflow:auto;
+}
+
+.history-item{
+    padding:12px 0;
+    border-bottom:1px solid #292929;
+    font-size:13px;
+    color:#bbb;
+}
+
+.total{
+    text-align:center;
+    padding:20px;
+    background:#171717;
+    border-radius:12px;
+    margin-bottom:18px;
+}
+
+.total-number{
+    font-size:38px;
+    font-weight:900;
+    color:#4bd3ff;
+    margin-top:8px;
+}
+
+.loading{
+    display:none;
+    text-align:center;
+    margin-top:15px;
+    color:#ffb13b;
+}
+
+.spinner{
+    display:inline-block;
+    width:18px;
+    height:18px;
+    border:3px solid #555;
+    border-top-color:#ff9800;
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+    vertical-align:middle;
+    margin-right:8px;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg)}
+}
+
+.footer{
+    text-align:center;
+    color:#777;
+    font-size:12px;
+    margin:30px 0;
+}
+
+@media(max-width:750px){
+    .layout{
+        grid-template-columns:1fr;
+    }
+
+    .packages{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .header{
+        padding:0 4%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">NẠP <span>KIM CƯƠNG</span></div>
+    <div class="account">ID: <b id="topID">Chưa đăng nhập</b></div>
+</header>
+
+<div class="container">
+
+    <div class="notice">
+        Đây là trang nạp kim cương uy tín nhất VN
+    </div>
+
+    <h1>Nạp Kim Cương</h1>
+
+    <div class="layout">
+
+        <div class="card">
+            <h2>① Chọn mệnh giá</h2>
+
+            <div class="packages">
+
+                <div class="package active" onclick="selectPackage(this,20000,1028)">
+                    <div class="money">20.000đ</div>
+                    <div class="diamond">💎 1.028 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,50000,2568)">
+                    <div class="money">50.000đ</div>
+                    <div class="diamond">💎 2.568 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,100000,5128)">
+                    <div class="money">100.000đ</div>
+                    <div class="diamond">💎 5.128 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,200000,10288)">
+                    <div class="money">200.000đ</div>
+                    <div class="diamond">💎 10.288 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,500000,25888)">
+                    <div class="money">500.000đ</div>
+                    <div class="diamond">💎 25.888 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,1000000,52888)">
+                    <div class="money">1.000.000đ</div>
+                    <div class="diamond">💎 52.888 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,2000000,108888)">
+                    <div class="money">2.000.000đ</div>
+                    <div class="diamond">💎 108.888 KC</div>
+                </div>
+
+                <div class="package" onclick="selectPackage(this,5000000,288888)">
+                    <div class="money">5.000.000đ</div>
+                    <div class="diamond">💎 288.888 KC</div>
+                </div>
+
+            </div>
+
+            <label>ID người chơi</label>
+            <input id="playerID" placeholder="Nhập ID game...">
+
+            <label>Nhà mạng</label>
+            <select id="network">
+                <option>Viettel</option>
+                <option>Mobifone</option>
+                <option>Vinaphone</option>
+            </select>
+
+            <label>Số seri</label>
+            <input id="seri" placeholder="Nhập số seri...">
+
+            <label>Mã thẻ</label>
+            <input id="code" placeholder="Nhập mã thẻ...">
+
+            <button onclick="napThe()">⚡ NẠP NGAY</button>
+
+            <div class="loading" id="loading">
+                <span class="spinner"></span>
+                Đang kiểm tra mã thẻ...
+            </div>
+
+            <div class="result" id="result">
+                <div class="success">✓ Nạp kim cương thành công!</div>
+                <div id="resultText"></div>
+                <div class="bigdiamond" id="resultDiamond"></div>
+            </div>
+        </div>
+
+        <div class="card">
+
+            <div class="total">
+                <div>TỔNG KIM CƯƠNG ĐÃ NẠP</div>
+                <div class="total-number" id="totalDiamond">0</div>
+                <div>💎 KC</div>
+            </div>
+
+            <h2>📜 Lịch sử nạp</h2>
+
+            <div class="history" id="history">
+                <div class="history-item">
+                    Chưa có giao dịch nào.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        DEMO TROLL • Không phải hệ thống nạp chính thức
+    </div>
+
+</div>
+
+<script>
+
+let selectedMoney = 20000;
+let selectedDiamond = 1028;
+let totalDiamond = 0;
+
+function selectPackage(element,money,diamond){
+
+    document.querySelectorAll(".package")
+        .forEach(x => x.classList.remove("active"));
+
+    element.classList.add("active");
+
+    selectedMoney = money;
+    selectedDiamond = diamond;
+}
+
+function napThe(){
+
+    const playerID = document.getElementById("playerID").value.trim();
+    const seri = document.getElementById("seri").value.trim();
+    const code = document.getElementById("code").value.trim();
+    const network = document.getElementById("network").value;
+
+    if(!playerID){
+        alert("Vui lòng nhập ID người chơi!");
+        return;
+    }
+
+    if(!seri || !code){
+        alert("Vui lòng nhập số seri và mã thẻ!");
+        return;
+    }
+
+    document.getElementById("loading").style.display="block";
+    document.getElementById("result").style.display="none";
+
+    setTimeout(()=>{
+
+        document.getElementById("loading").style.display="none";
+
+        totalDiamond += selectedDiamond;
+
+        document.getElementById("totalDiamond").textContent =
+            totalDiamond.toLocaleString("vi-VN");
+
+        document.getElementById("topID").textContent = playerID;
+
+        document.getElementById("result").style.display="block";
+
+        document.getElementById("resultText").innerHTML =
+            "<br>ID: <b>"+escapeHTML(playerID)+
+            "</b><br>Nhà mạng: <b>"+network+
+            "</b><br>Mệnh giá: <b>"+
+            selectedMoney.toLocaleString("vi-VN")+
+            "đ</b>";
+
+        document.getElementById("resultDiamond").textContent =
+            "💎 +"+selectedDiamond.toLocaleString("vi-VN")+" KC";
+
+        const history = document.getElementById("history");
+
+        if(history.children.length === 1 &&
+           history.children[0].textContent.includes("Chưa có")){
+            history.innerHTML="";
+        }
+
+        const item = document.createElement("div");
+        item.className="history-item";
+
+        item.innerHTML =
+            "✓ Nạp thành công • ID "+
+            escapeHTML(playerID)+
+            "<br>💎 +"+
+            selectedDiamond.toLocaleString("vi-VN")+
+            " KC • "+network;
+
+        history.prepend(item);
+
+    },1800);
+}
+
+function escapeHTML(text){
+
+    return text
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+</script>
+
+</body>
+</html>
